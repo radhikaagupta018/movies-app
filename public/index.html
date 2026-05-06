@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Movie App</title>
+</head>
+
+<body>
+
+    <h1>Movie App</h1>
+
+    <form id="movieForm">
+
+        <input type="text"
+               id="title"
+               placeholder="Movie Title">
+
+        <input type="text"
+               id="director"
+               placeholder="Director">
+
+        <button>Add Movie</button>
+
+    </form>
+
+    <hr>
+
+    <div id="movieList"></div>
+
+<script>
+
+const api = '/api/movies';
+
+
+// FETCH MOVIES
+async function fetchMovies() {
+
+    const response = await fetch(api);
+
+    const movies = await response.json();
+
+    const movieList = document.getElementById('movieList');
+
+    movieList.innerHTML = '';
+
+    movies.forEach(movie => {
+
+        movieList.innerHTML += `
+
+        <div>
+
+            <h3>${movie.title}</h3>
+
+            <p>${movie.director}</p>
+
+            <button onclick="deleteMovie('${movie._id}')">
+
+                Delete
+
+            </button>
+
+            <hr>
+
+        </div>
+        `;
+    });
+}
+
+
+// ADD MOVIE
+document.getElementById('movieForm')
+.addEventListener('submit', async (e) => {
+
+    e.preventDefault();
+
+    const movie = {
+
+        title: document.getElementById('title').value,
+
+        director: document.getElementById('director').value
+    };
+
+    await fetch(api, {
+
+        method: 'POST',
+
+        headers: {
+            'Content-Type': 'application/json'
+        },
+
+        body: JSON.stringify(movie)
+    });
+
+    fetchMovies();
+});
+
+
+// DELETE MOVIE
+async function deleteMovie(id) {
+
+    await fetch(`${api}/${id}`, {
+
+        method: 'DELETE'
+    });
+
+    fetchMovies();
+}
+
+fetchMovies();
+
+</script>
+
+</body>
+</html>
